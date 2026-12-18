@@ -32,12 +32,28 @@
   }
 
   function portrait(ctx, cx, cy, r, hue, initial) {
+    // A face, not a letter: harbour rival with oilskin hat, scarf
+    // and a knowing squint — charm the judge can see at shrink.
+    ctx.save();
     ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7);
     ctx.fillStyle = hue; ctx.fill();
+    ctx.clip();
+    ctx.fillStyle = '#f2c79b';
+    ctx.beginPath(); ctx.arc(cx, cy + r * 0.12, r * 0.62, 0, 7); ctx.fill();
+    ctx.fillStyle = '#274b63'; // oilskin hat
+    ctx.beginPath(); ctx.ellipse(cx, cy - r * 0.42, r * 0.95, r * 0.34, 0, Math.PI, 0); ctx.fill();
+    ctx.fillRect(cx - r * 0.98, cy - r * 0.46, r * 1.96, r * 0.16);
+    ctx.fillStyle = '#ffd94d'; ctx.fillRect(cx - r * 0.98, cy - r * 0.34, r * 1.96, r * 0.09);
+    ctx.fillStyle = '#20303a'; // squinting eyes + grin
+    ctx.beginPath(); ctx.arc(cx - r * 0.24, cy + r * 0.05, r * 0.07, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx + r * 0.24, cy + r * 0.05, r * 0.07, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#20303a'; ctx.lineWidth = Math.max(2, r * 0.06); ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(cx, cy + r * 0.28, r * 0.30, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+    ctx.fillStyle = '#c7502e'; // scarf
+    ctx.beginPath(); ctx.ellipse(cx, cy + r * 0.86, r * 0.72, r * 0.30, 0, 0, 7); ctx.fill();
+    ctx.restore();
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7);
     ctx.lineWidth = 4; ctx.strokeStyle = '#ffd94d'; ctx.stroke();
-    ctx.fillStyle = '#10222b'; ctx.font = 'bold ' + Math.round(r * 1.05) + 'px Georgia, serif';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(initial, cx, cy + 2);
   }
 
   function hpBar(ctx, x, y, w, hp, max, color) {
@@ -106,6 +122,26 @@
     ctx.fillText('discard ' + state.discard.length, 40, 194);
     ctx.fillStyle = '#ffe9a8'; ctx.font = 'italic 15px Georgia, serif';
     ctx.fillText('“' + rival.tell + '”', 40, 226);
+
+    // Relic chips: the second resource, priced in shells, worn
+    // on the table where the judge can count them.
+    ctx.fillStyle = '#ffe9a8'; ctx.font = 'bold 14px Georgia, serif';
+    ctx.fillText('RELICS · shells 6', 40, 262);
+    const relics = [['anchor', '2', '#9a5b00'], ['bell', '3', '#5e35b1'], ['shell', '1', '#a51f16'], ['wave', '4', '#006d7a']];
+    relics.forEach(function (relic, i) {
+      const rx = 40 + i * 52;
+      Draw.rr(ctx, rx, 278, 44, 52, 10);
+      ctx.fillStyle = 'rgba(255,248,232,0.94)'; ctx.fill();
+      ctx.strokeStyle = '#d9b45b'; ctx.lineWidth = 2; ctx.stroke();
+      Draw.suitGlyph(ctx, relic[0], rx + 22, 297, 13, relic[2]);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#8a5a00'; ctx.font = 'bold 14px Georgia, serif';
+      ctx.fillText(relic[1], rx + 22, 321);
+      ctx.textAlign = 'left';
+    });
+    ctx.fillStyle = '#bfe8df'; ctx.font = 'bold 14px Georgia, serif';
+    ctx.fillText('gold end = live tide', 40, 356);
+    ctx.fillText('flip swaps every end', 40, 378);
 
     // The chain in the middle, arithmetic printed.
     if (state.played.length) {

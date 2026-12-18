@@ -81,25 +81,49 @@
     rr(ctx, x, y, w, h, 14); ctx.fillStyle = grad; ctx.fill();
     ctx.lineWidth = opts.chained ? 5 : 3;
     ctx.strokeStyle = opts.chained ? '#ffd94d' : suit.deep; ctx.stroke();
-    // suit band: saturated gradient so the five suits separate
-    // at thumbnail size by colour before the glyph is even read.
-    rr(ctx, x + 6, y + 6, w - 12, h * 0.34, 10);
-    const band = ctx.createLinearGradient(x, y, x, y + h * 0.4);
+    // TWO ENDS, SHOWN: FLOW half on top, EBB half printed upside
+    // down below. The live tide end wears a gold frame; flipping
+    // the tide swaps which end is live on every card at once.
+    const tide = opts.tide || 'flow';
+    const topH = h * 0.34, botY = y + h * 0.66, botH = h * 0.34;
+    // top (FLOW) half
+    rr(ctx, x + 6, y + 6, w - 12, topH, 10);
+    const band = ctx.createLinearGradient(x, y, x, y + topH + 12);
     band.addColorStop(0, suit.color); band.addColorStop(1, suit.deep);
     ctx.fillStyle = band; ctx.fill();
-    suitGlyph(ctx, suit.shape, x + w / 2, y + h * 0.23, w * 0.27, '#ffffff');
+    suitGlyph(ctx, suit.shape, x + w * 0.30, y + 6 + topH / 2, w * 0.20, '#ffffff');
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold ' + Math.round(h * 0.26) + 'px Georgia, serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(String(card.flow), x + w * 0.72, y + 8 + topH / 2);
+    ctx.font = 'bold 11px Georgia, serif';
+    ctx.fillText('FLOW', x + w * 0.72, y + 14);
+    // bottom (EBB) half, printed inverted like a real two-ended card
+    rr(ctx, x + 6, botY, w - 12, botH - 6, 10);
+    const band2 = ctx.createLinearGradient(x, botY, x, y + h);
+    band2.addColorStop(0, suit.deep); band2.addColorStop(1, suit.color);
+    ctx.fillStyle = band2; ctx.fill();
+    ctx.save();
+    ctx.translate(x + w / 2, botY + (botH - 6) / 2);
+    ctx.rotate(Math.PI);
+    suitGlyph(ctx, suit.shape, -w * 0.20, 0, w * 0.20, 'rgba(255,255,255,0.92)');
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold ' + Math.round(h * 0.26) + 'px Georgia, serif';
+    ctx.fillText(String(card.ebb), w * 0.22, 2);
+    ctx.font = 'bold 11px Georgia, serif';
+    ctx.fillText('EBB', w * 0.22, -botH / 2 + 13);
+    ctx.restore();
+    // gold frame on the LIVE end only
+    ctx.lineWidth = 4; ctx.strokeStyle = '#ffd94d';
+    if (tide === 'flow') { rr(ctx, x + 6, y + 6, w - 12, topH, 10); ctx.stroke(); }
+    else { rr(ctx, x + 6, botY, w - 12, botH - 6, 10); ctx.stroke(); }
     // cost coin
     ctx.beginPath(); ctx.arc(x + 20, y + 20, 15, 0, 7);
     ctx.fillStyle = '#123a4a'; ctx.fill();
     ctx.lineWidth = 3; ctx.strokeStyle = '#ffd94d'; ctx.stroke();
     ctx.fillStyle = '#fff'; ctx.font = 'bold 19px Georgia, serif';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(String(card.cost), x + 20, y + 21);
-    // live value, huge
-    ctx.fillStyle = suit.ink;
-    ctx.font = 'bold ' + Math.round(h * 0.30) + 'px Georgia, serif';
-    ctx.fillText(String(value), x + w / 2, y + h * 0.55);
-    // name (two lines max, font shrinks to fit — never clipped)
+    // name + verb in the cream waist between the two ends
     const words = card.name.split(' ');
     let line1 = '', line2 = '';
     words.forEach(function (word) {
@@ -113,13 +137,13 @@
       nameSize -= 1;
       ctx.font = 'bold ' + nameSize + 'px Georgia, serif';
     }
-    ctx.fillText(line1, x + w / 2, y + h * 0.73);
-    if (line2) ctx.fillText(line2, x + w / 2, y + h * 0.73 + nameSize + 3);
-    // both ends + kind
+    ctx.fillStyle = suit.ink;
+    const waistY = y + h * 0.50;
+    ctx.fillText(line1, x + w / 2, waistY - (line2 ? nameSize * 0.55 : 0));
+    if (line2) ctx.fillText(line2, x + w / 2, waistY + nameSize * 0.55);
     ctx.font = 'bold ' + Math.max(11, Math.round(w * 0.10)) + 'px Georgia, serif';
-    ctx.fillStyle = '#5a4632';
-    ctx.fillText(Cards.KINDS[card.kind].verb + '  ·  ' + card.flow + '⇅' + card.ebb,
-      x + w / 2, y + h - 14);
+    ctx.fillStyle = '#8a5a00';
+    ctx.fillText(Cards.KINDS[card.kind].verb + ' ' + value, x + w / 2, y + h * 0.615);
     if (opts.chained) {
       ctx.fillStyle = '#b8860b';
       ctx.font = 'bold 15px Georgia, serif';
