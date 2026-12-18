@@ -13,9 +13,9 @@
 
   function backdrop(ctx) {
     const grad = ctx.createRadialGradient(512, 300, 80, 512, 320, 760);
-    grad.addColorStop(0, '#175263'); grad.addColorStop(0.6, '#0d3a47'); grad.addColorStop(1, '#06222c');
+    grad.addColorStop(0, '#24365e'); grad.addColorStop(0.6, '#14213f'); grad.addColorStop(1, '#080f22');
     ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
-    ctx.strokeStyle = 'rgba(120,220,205,0.10)'; ctx.lineWidth = 2;
+    ctx.strokeStyle = 'rgba(140,170,255,0.10)'; ctx.lineWidth = 2;
     for (let r = 90; r < 720; r += 64) {
       ctx.beginPath(); ctx.arc(512, 330, r, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
     }
@@ -27,7 +27,7 @@
 
   function panel(ctx, x, y, w, h, fill) {
     Draw.rr(ctx, x + 3, y + 5, w, h, 16); ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.fill();
-    Draw.rr(ctx, x, y, w, h, 16); ctx.fillStyle = fill || 'rgba(6,34,44,0.88)'; ctx.fill();
+    Draw.rr(ctx, x, y, w, h, 16); ctx.fillStyle = fill || 'rgba(10,18,38,0.90)'; ctx.fill();
     ctx.strokeStyle = 'rgba(217,180,91,0.75)'; ctx.lineWidth = 2; ctx.stroke();
   }
 
@@ -86,7 +86,7 @@
 
     // Telegraphed intent, top-right: NEXT big, THEN beneath.
     const bait = pair.next.kind === 'bait';
-    panel(ctx, 688, 24, 310, 112, bait ? 'rgba(92,26,26,0.92)' : 'rgba(6,34,44,0.88)');
+    panel(ctx, 688, 24, 310, 112, bait ? 'rgba(92,26,26,0.92)' : 'rgba(10,18,38,0.90)');
     ctx.textAlign = 'center';
     ctx.fillStyle = bait ? '#ffb3a0' : '#ffe9a8'; ctx.font = 'bold 16px Georgia, serif';
     ctx.fillText('TELEGRAPHED INTENT', 843, 44);
@@ -98,10 +98,9 @@
 
     // Opponent hand (backs) + deck counts.
     for (let i = 0; i < 5; i++) {
-      Draw.drawCardBack(ctx, 372 + i * 62, 136, 54, 78);
+      Draw.drawCardBack(ctx, 378 + i * 58, 132, 50, 72);
     }
     ctx.fillStyle = '#bfe8df'; ctx.font = 'bold 15px Georgia, serif'; ctx.textAlign = 'center';
-    ctx.fillText('her hand', 512, 230);
     ctx.textAlign = 'left';
     ctx.fillText('deck ' + state.drawPile.length, 40, 170);
     ctx.fillText('discard ' + state.discard.length, 40, 194);
@@ -111,23 +110,23 @@
     // The chain in the middle, arithmetic printed.
     if (state.played.length) {
       const shown = state.played.slice(-3);
-      const totalW = shown.length * 118 - 14;
+      const totalW = shown.length * 124 - 12;
       shown.forEach(function (card, i) {
-        Draw.drawCard(ctx, card, 512 - totalW / 2 + i * 118, 248, 104, 148,
+        Draw.drawCard(ctx, card, 512 - totalW / 2 + i * 124, 244, 112, 158,
           { tide: state.tide, chained: i > 0 });
       });
       ctx.strokeStyle = '#ffd94d'; ctx.lineWidth = 4; ctx.setLineDash([8, 7]);
       ctx.beginPath();
-      ctx.moveTo(512 - totalW / 2 + 52, 330);
-      ctx.quadraticCurveTo(512, 392, 512 + totalW / 2 - 52, 330);
+      ctx.moveTo(512 - totalW / 2 + 56, 330);
+      ctx.quadraticCurveTo(512, 396, 512 + totalW / 2 - 56, 330);
       ctx.stroke(); ctx.setLineDash([]);
       const parts = shown.map(function (c) { return Cards.tideValue(c, state.tide); });
       const sum = parts.reduce(function (a, b) { return a + b; }, 0) + (shown.length - 1) * 3;
-      Draw.rr(ctx, 512 - 170, 398, 340, 34, 17);
+      Draw.rr(ctx, 512 - 170, 404, 340, 32, 16);
       ctx.fillStyle = '#ffd94d'; ctx.fill();
       ctx.fillStyle = '#3a2a04'; ctx.font = 'bold 19px Georgia, serif'; ctx.textAlign = 'center';
       ctx.fillText(parts.join(' + ') + (shown.length > 1 ? ' + CHAIN +' + (shown.length - 1) * 3 : '') +
-        ' = ' + sum, 512, 416);
+        ' = ' + sum, 512, 421);
     } else {
       ctx.fillStyle = 'rgba(191,232,223,0.75)'; ctx.font = 'italic 19px Georgia, serif';
       ctx.textAlign = 'center';
@@ -135,22 +134,22 @@
     }
 
     // Player panel, bottom-left.
-    panel(ctx, 26, 478, 214, 132);
-    portrait(ctx, 66, 522, 28, '#2fd4c4', 'Y');
+    panel(ctx, 26, 478, 190, 132);
+    portrait(ctx, 62, 522, 28, '#00c2d1', 'Y');
     ctx.textAlign = 'left';
     ctx.fillStyle = '#ffe9a8'; ctx.font = 'bold 21px Georgia, serif';
-    ctx.fillText('You', 106, 506);
-    hpBar(ctx, 42, 546, 182, state.playerHp, state.playerMax, '#2fd4c4');
+    ctx.fillText('You', 100, 506);
+    hpBar(ctx, 98, 546, 104, state.playerHp, state.playerMax, '#00c2d1');
     ctx.fillStyle = '#fff'; ctx.font = 'bold 17px Georgia, serif'; ctx.textAlign = 'left';
-    ctx.fillText('ENERGY ' + state.energy + '/3' + (state.playerWard ? '  WARD ' + state.playerWard : ''), 42, 590);
+    ctx.fillText('ENERGY ' + state.energy + '/3' + (state.playerWard ? '  WARD ' + state.playerWard : ''), 40, 590);
 
     // Your hand, big along the bottom.
     const hand = state.hand;
-    const cardW = 104, cardH = 150;
-    const startX = 268;
+    const cardW = 112, cardH = 162;
+    const startX = 228;
     hand.forEach(function (card, i) {
       const chained = Combat.chainsWith(state, card);
-      Draw.drawCard(ctx, card, startX + i * (cardW + 8), 462, cardW, cardH, {
+      Draw.drawCard(ctx, card, startX + i * (cardW + 6), 452, cardW, cardH, {
         tide: state.tide,
         chained: chained,
         dim: card.cost > state.energy,
@@ -160,8 +159,8 @@
 
     // Buttons, bottom-right.
     const buttons = [
-      { id: 'flip', x: 838, y: 478, w: 160, h: 52, label: '⇅ FLIP · 1⚡', fill: '#5b3a9a' },
-      { id: 'end', x: 838, y: 542, w: 160, h: 62, label: 'END TURN', fill: '#c7502e' },
+      { id: 'flip', x: 826, y: 478, w: 172, h: 52, label: '⇅ FLIP · 1⚡', fill: '#5b3a9a' },
+      { id: 'end', x: 826, y: 542, w: 172, h: 62, label: 'END TURN', fill: '#c7502e' },
     ];
     buttons.forEach(function (b) {
       Draw.rr(ctx, b.x + 3, b.y + 5, b.w, b.h, 16); ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.fill();
@@ -171,7 +170,7 @@
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(b.label, b.x + b.w / 2, b.y + b.h / 2 + 1);
     });
-    return { handStartX: startX, cardW: cardW, cardH: cardH, handY: 462, buttons: buttons };
+    return { handStartX: startX, cardW: cardW, cardH: cardH, handY: 452, buttons: buttons };
   }
 
   const api = { W, H, backdrop, panel, portrait, hpBar, drawTable };

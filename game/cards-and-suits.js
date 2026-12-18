@@ -6,11 +6,11 @@
   'use strict';
 
   const SUITS = [
-    { id: 'wave',   name: 'Wave',   shape: 'wave',   color: '#2fd4c4', deep: '#0b5e63', ink: '#06333a' },
-    { id: 'shell',  name: 'Shell',  shape: 'shell',  color: '#ff8a66', deep: '#8a3b26', ink: '#4a1e10' },
-    { id: 'gull',   name: 'Gull',   shape: 'gull',   color: '#ffe9a8', deep: '#9a7a24', ink: '#4d3a08' },
-    { id: 'anchor', name: 'Anchor', shape: 'anchor', color: '#ffb340', deep: '#8a5a10', ink: '#4a2f04' },
-    { id: 'bell',   name: 'Bell',   shape: 'bell',   color: '#c39bff', deep: '#5b3a9a', ink: '#2c1754' },
+    { id: 'wave',   name: 'Wave',   shape: 'wave',   color: '#00c2d1', deep: '#006d7a', ink: '#00323a' },
+    { id: 'shell',  name: 'Shell',  shape: 'shell',  color: '#ff5a4e', deep: '#a51f16', ink: '#4d0d08' },
+    { id: 'gull',   name: 'Gull',   shape: 'gull',   color: '#a8e063', deep: '#4d7c0f', ink: '#243d05' },
+    { id: 'anchor', name: 'Anchor', shape: 'anchor', color: '#ffb340', deep: '#9a5b00', ink: '#4a2a00' },
+    { id: 'bell',   name: 'Bell',   shape: 'bell',   color: '#b388ff', deep: '#5e35b1', ink: '#2c1754' },
   ];
 
   const KINDS = {

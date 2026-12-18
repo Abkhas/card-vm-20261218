@@ -81,10 +81,13 @@
     rr(ctx, x, y, w, h, 14); ctx.fillStyle = grad; ctx.fill();
     ctx.lineWidth = opts.chained ? 5 : 3;
     ctx.strokeStyle = opts.chained ? '#ffd94d' : suit.deep; ctx.stroke();
-    // suit band
+    // suit band: saturated gradient so the five suits separate
+    // at thumbnail size by colour before the glyph is even read.
     rr(ctx, x + 6, y + 6, w - 12, h * 0.34, 10);
-    ctx.fillStyle = suit.color; ctx.fill();
-    suitGlyph(ctx, suit.shape, x + w / 2, y + h * 0.23, w * 0.24, suit.ink);
+    const band = ctx.createLinearGradient(x, y, x, y + h * 0.4);
+    band.addColorStop(0, suit.color); band.addColorStop(1, suit.deep);
+    ctx.fillStyle = band; ctx.fill();
+    suitGlyph(ctx, suit.shape, x + w / 2, y + h * 0.23, w * 0.27, '#ffffff');
     // cost coin
     ctx.beginPath(); ctx.arc(x + 20, y + 20, 15, 0, 7);
     ctx.fillStyle = '#123a4a'; ctx.fill();
@@ -96,16 +99,22 @@
     ctx.fillStyle = suit.ink;
     ctx.font = 'bold ' + Math.round(h * 0.30) + 'px Georgia, serif';
     ctx.fillText(String(value), x + w / 2, y + h * 0.55);
-    // name (two lines max)
-    ctx.font = 'bold ' + Math.max(12, Math.round(w * 0.105)) + 'px Georgia, serif';
+    // name (two lines max, font shrinks to fit — never clipped)
     const words = card.name.split(' ');
     let line1 = '', line2 = '';
     words.forEach(function (word) {
       if ((line1 + ' ' + word).trim().length <= 14 && !line2) line1 = (line1 + ' ' + word).trim();
       else line2 = (line2 + ' ' + word).trim();
     });
-    ctx.fillText(line1, x + w / 2, y + h * 0.74);
-    if (line2) ctx.fillText(line2, x + w / 2, y + h * 0.74 + Math.max(14, w * 0.12));
+    let nameSize = Math.max(12, Math.round(w * 0.11));
+    ctx.font = 'bold ' + nameSize + 'px Georgia, serif';
+    while (nameSize > 10 &&
+        Math.max(ctx.measureText(line1).width, ctx.measureText(line2).width) > w - 14) {
+      nameSize -= 1;
+      ctx.font = 'bold ' + nameSize + 'px Georgia, serif';
+    }
+    ctx.fillText(line1, x + w / 2, y + h * 0.73);
+    if (line2) ctx.fillText(line2, x + w / 2, y + h * 0.73 + nameSize + 3);
     // both ends + kind
     ctx.font = 'bold ' + Math.max(11, Math.round(w * 0.10)) + 'px Georgia, serif';
     ctx.fillStyle = '#5a4632';

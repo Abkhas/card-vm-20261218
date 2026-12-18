@@ -87,14 +87,14 @@
     ctx.fillText('CHOOSE A REWARD CARD', 512, 282);
     const rects = choices.map(function (card, i) {
       const x = 512 + (i - 1) * 196 - 78;
-      Draw.drawCard(ctx, card, x, 306, 156, 222, { tide: state.tide, chained: i === 1 });
+      Draw.drawCard(ctx, card, x, 306, 156, 222, { tide: state.tide, chained: false });
       return { x: x, y: 306, w: 156, h: 222, card: card };
     });
     ctx.fillStyle = '#bfe8df'; ctx.font = 'bold 16px Georgia, serif';
     ctx.fillText('Next: ' + (root.SecondTideRivals.RIVALS[state.rivalIndex + 1]
       ? root.SecondTideRivals.RIVALS[state.rivalIndex + 1].name : 'the harbour is yours') +
-      '  ·  deck grows to ' + (campaign.deck.length + 1) + ' cards', 512, 566);
-    const next = bigButton(ctx, 512, 578, 320, 46, 'DRAFT MIDDLE · NEXT RIVAL', '#175263');
+      '  ·  deck grows to ' + (campaign.deck.length + 1) + ' cards', 512, 552);
+    const next = bigButton(ctx, 512, 570, 340, 48, 'DRAFT MIDDLE · NEXT RIVAL', '#24365e');
     return { choices: rects, next: next };
   }
 
@@ -125,10 +125,10 @@
     const keyCards = [Cards.CARDS[121], Cards.CARDS[74], Cards.CARDS[98]];
     keyCards.forEach(function (card, i) {
       Draw.drawCard(ctx, card, 512 + (i - 1) * 196 - 78, 306, 156, 222,
-        { tide: 'ebb', chained: i === 0 });
+        { tide: 'ebb', chained: false });
     });
     const retry = bigButton(ctx, 362, 556, 280, 54, '↻  RETRY DUEL', '#c7502e');
-    const title = bigButton(ctx, 662, 556, 280, 54, 'TITLE', '#175263');
+    const title = bigButton(ctx, 662, 556, 280, 54, 'TITLE', '#24365e');
     return { retry: retry, title: title };
   }
 
